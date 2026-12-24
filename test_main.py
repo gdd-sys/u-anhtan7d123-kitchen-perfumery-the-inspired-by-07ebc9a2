@@ -49,6 +49,18 @@ class EntryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     main.validate_entry(bad)
 
+    def test_structure_lines_and_utf8_bytes(self):
+        lines = main.ENTRY.splitlines()
+        self.assertEqual(len(lines), 7)
+        self.assertTrue(lines[1].startswith("Top: cardamom oil"))
+        self.assertTrue(lines[2].startswith("Heart: orris"))
+        self.assertTrue(lines[3].startswith("Base: sandalwood oil"))
+        self.assertIn("4 weeks", lines[5])
+        self.assertIn("patch-test", lines[6])
+        # Two em dashes are the only non-ASCII characters: 909 chars
+        # encode to 913 UTF-8 bytes, still one exact pinned size.
+        self.assertEqual(len(main.ENTRY.encode("utf-8")), 913)
+
     def test_write_and_readback_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "nested", "entry.txt")
